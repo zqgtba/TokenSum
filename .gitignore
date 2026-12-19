@@ -1,0 +1,27 @@
+# Local builds and test output
+/dist/
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.exe
+*.pdb
+*.zip
+
+# IDEs and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Local sessions, credentials and logs
+.codex/
+sessions/
+archived_sessions/
+*.jsonl
+*.log
+auth.json
+.env
+.env.*
