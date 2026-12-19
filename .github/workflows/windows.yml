@@ -22,10 +22,30 @@ jobs:
         run: |
           $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'tokensum-empty'
           .\build.ps1 -Test -Preview
-      - name: Save the WPF preview with synthetic data
+      - name: Check that the desktop app opens
+        shell: powershell
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'tokensum-empty'
+          $app = Start-Process .\dist\TokenSumV2.exe -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(30)
+            do {
+              Start-Sleep -Milliseconds 250
+              $app.Refresh()
+              if ($app.HasExited) { throw 'TokenSum exited during startup.' }
+            } until ($app.MainWindowTitle -like 'TokenSum 2*' -or (Get-Date) -gt $deadline)
+            if ($app.MainWindowTitle -notlike 'TokenSum 2*') { throw 'Dashboard did not open.' }
+            Write-Host 'Dashboard opened.'
+          } finally {
+            if (-not $app.HasExited) { $app.Kill() }
+            $app.Dispose()
+          }
+      - name: Save the test build and synthetic preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dashboard
-          path: dist/dashboard.png
+          name: windows-check
+          path: |
+            dist/dashboard.png
+            dist/TokenSumV2.exe
           if-no-files-found: error
           retention-days: 3
